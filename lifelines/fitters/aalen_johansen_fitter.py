@@ -227,8 +227,11 @@ class AalenJohansenFitter(NonParametricUnivariateFitter):
         for _, r in df.iterrows():
             F_t = float(r["Ft"])
 
-            first_term_coefficient = r["observed"] / r["at_risk"] / (r["at_risk"] - r["observed"])
-            first_term_function.add_quadratic_term(a = first_term_coefficient, b = F_t)
+            # Once survival reaches zero, future incidence equals F_t, so this
+            # increment contributes zero to the squared incidence difference.
+            if r["at_risk"] > r["observed"]:
+                first_term_coefficient = r["observed"] / r["at_risk"] / (r["at_risk"] - r["observed"])
+                first_term_function.add_quadratic_term(a=first_term_coefficient, b=F_t)
     
             second_term += (
                 (r["lagS"] ** 2)

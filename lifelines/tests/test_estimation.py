@@ -5625,6 +5625,12 @@ log-likelihood ratio test = 15.11 on 4 df
 
 
 class TestAalenJohansenFitter:
+    def test_uncensored_incidence_variance_when_risk_set_is_exhausted(self):
+        fit = AalenJohansenFitter().fit([1, 2, 3, 4], [1, 2, 1, 2], event_of_interest=1)
+        p = 2 / 4
+        assert fit.variance_.iloc[-1] == pytest.approx(p * (1 - p) / 4)
+        assert np.isfinite(fit.confidence_interval_.iloc[-1]).all()
+
     @pytest.fixture  # pytest fixtures are functions that are "executed" before every test
     def duration(self):
         return [1, 2, 3, 4, 5, 6]
